@@ -64,6 +64,21 @@ def get_total_messages():
     return total
 
 
+def get_chat_preview(messages, max_length=50):
+    """Get a preview of the chat from the first user message"""
+    if not messages:
+        return "No messages"
+    
+    for message in messages:
+        if message["role"] == "user":
+            preview = message["content"][:max_length]
+            if len(message["content"]) > max_length:
+                preview += "..."
+            return preview
+    
+    return "No messages"
+
+
 # --------------------------------------------------
 # THEME
 # --------------------------------------------------
@@ -112,13 +127,13 @@ with st.sidebar:
         "🔍 Search Chats"
     )
 
-    theme = st.radio(
-        "Theme",
-        ["Light", "Dark"],
-        index=0 if st.session_state.theme == "Light" else 1
-    )
+    # theme = st.radio(
+    #     "Theme",
+    #     ["Light", "Dark"],
+    #     index=0 if st.session_state.theme == "Light" else 1
+    # )
 
-    st.session_state.theme = theme
+    # st.session_state.theme = theme
 
     st.divider()
 
@@ -145,16 +160,17 @@ with st.sidebar:
     ):
 
         title = chat["title"]
+        preview = get_chat_preview(chat["messages"])
 
         if search_text:
             if search_text.lower() not in title.lower():
                 continue
 
-        col1, col2, col3 = st.columns([6, 1, 1])
+        col1, col2, col3 = st.columns([6, 2, 2])
 
         with col1:
             if st.button(
-                title,
+                f"{title}\n_{preview}_",
                 key=f"chat_{chat_id}",
                 use_container_width=True
             ):
